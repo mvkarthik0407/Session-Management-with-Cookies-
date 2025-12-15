@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Session Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .welcome-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .username {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .session-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .session-info h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .value {
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .timer {
+            font-size: 24px;
+            color: #667eea;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 700;
+        }
+        
+        .timer.warning {
+            color: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-logout {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+        
+        .btn-refresh {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4caf50;
+            margin-right: 8px;
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .features {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .features h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .feature-list {
+            list-style: none;
+        }
+        
+        .feature-list li {
+            padding: 12px 0;
+            color: #555;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-list li::before {
+            content: '✓ ';
+            color: #4caf50;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="welcome-card">
+            <h1>👋 Welcome, <span class="username" id="username">User</span>!</h1>
+            <p style="color: #666; margin-bottom: 20px;">You are successfully logged in.</p>
+            
+            <div class="session-info">
+                <h3><span class="status-indicator"></span>Session Active</h3>
+                
+                <div class="timer" id="timer">Loading...</div>
+                
+                <div class="info-row">
+                    <span class="label">Username:</span>
+                    <span class="value" id="username2">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Session Expires At:</span>
+                    <span class="value" id="expiresAt">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Status:</span>
+                    <span class="value" style="color: #4caf50;">Active</span>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn-refresh" onclick="refreshSession()">🔄 Refresh Info</button>
+                <form action="/logout" method="POST" style="flex: 1;">
+                    <button type="submit" class="btn-logout">🚪 Logout</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="features">
+            <h2>🔒 Session Features</h2>
+            <ul class="feature-list">
+                <li>Secure session management using HTTP-only cookies</li>
+                <li>Automatic session expiration after 5 minutes of inactivity</li>
+                <li>Session extends automatically on page activity</li>
+                <li>Real-time countdown timer showing remaining session time</li>
+                <li>Automatic redirect to login when session expires</li>
+                <li>Server-side session storage and validation</li>
+                <li>Clean session cleanup on logout</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        let countdownInterval;
+        
+        // Fetch session information
+        async function fetchSessionInfo() {
+            try {
+                const response = await fetch('/api/session-info');
+                
+                if (!response.ok) {
+                    window.location.href = '/login?expired=true';
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                document.getElementById('username').textContent = data.username;
+                document.getElementById('username2').textContent = data.username;
+                document.getElementById('expiresAt').textContent = new Date(data.expiresAt).toLocaleString();
+                
+                updateCountdown(data.timeRemaining);
+            } catch (error) {
+                console.error('Error fetching session info:', error);
+                window.location.href = '/login?expired=true';
+            }
+        }
+        
+        // Update countdown timer
+        function updateCountdown(seconds) {
+            clearInterval(countdownInterval);
+            
+            countdownInterval = setInterval(() => {
+                if (seconds <= 0) {
+                    clearInterval(countdownInterval);
+                    window.location.href = '/login?expired=true';
+                    return;
+                }
+                
+                const minutes = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                const timerElement = document.getElementById('timer');
+                
+                timerElement.textContent = `${minutes}:${secs.toString().padStart(2, '0')}`;
+                
+                // Add warning class when less than 1 minute remains
+                if (seconds < 60) {
+                    timerElement.classList.add('warning');
+                } else {
+                    timerElement.classList.remove('warning');
+                }
+                
+                seconds--;
+            }, 1000);
+        }
+        
+        // Refresh session info
+        function refreshSession() {
+            fetchSessionInfo();
+        }
+        
+        // Initial load
+        fetchSessionInfo();
+        
+        // Refresh every 10 seconds to keep session alive and updated
+        setInterval(fetchSessionInfo, 10000);
+    </script>
+</body>
+</html>
